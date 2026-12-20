@@ -1583,13 +1583,21 @@ const Note = (() => {
     g.restore();
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
   }
+  let onReveal = () => {};
+  // the crab pushes the rock back over the paper
+  function hideAbout() {
+    if (reveal.t < 0.5) return false;
+    reveal.t = 0; reveal.v -= 2;
+    if (rockR) Sand.impact(right.localToWorld(rockR.position.clone()));
+    return true;
+  }
   function tap(o) {
     if (o === about) { if (reveal.t > 0.5) { Sheet.open(); return true; } return false; }
     if (rockR && rockR.userData.meshes.includes(o)) {
       reveal.t = reveal.t > 0.5 ? 0 : 1;
       Sand.impact(right.localToWorld(rockR.position.clone()));
       Sound.step(); Sound.pop();
-      if (reveal.t) say(pick(['Ooh, a secret note!', 'What is under there?', 'Psst, read it!']));
+      if (reveal.t) onReveal();
       return true;
     }
     return false;
@@ -1642,7 +1650,9 @@ const Note = (() => {
     right.scale.setScalar(1.1); right.position.set(5.7, 0, 3.4);
     topRight.scale.setScalar(1.1); topRight.position.set(5.2, 0, -4.7);
   }
-  return { load, layout, targets, group, tap, update, about, rightRock: () => rockR };
+  return { load, layout, targets, group, tap, update, about, rightRock: () => rockR, hideAbout,
+    onReveal(f) { onReveal = f; }, isRevealed: () => reveal.t > 0.5,
+    rockSpot: () => rockR ? right.localToWorld(rockR.position.clone()) : right.position.clone() };
 })();
 
 /* ============================================================
@@ -1840,6 +1850,16 @@ const Crab = (() => {
   const queue = () => Chip.list.filter(c => c.state === 'ground' || c.state === 'fly' || c.state === 'settle').length;
 
   let onEaten = () => {}, onDanceEnd = () => {}, onCut = () => {}, cutPending = () => false;
+  // anger: a glow on the shell, set from the 'angry' / 'push' states
+  const angerMats = [shell, legM]; let anger = 0, angerT = 0, pushed = false;
+  const rockAt = V();
+  function guardRock() {
+    if (state === 'angry' || state === 'push' || (state === 'walk' && afterWalk === 'push')) return;
+    chip = null; cutting = false; body.rotation.y = 0; P.bry.x = 0;
+    go('angry'); P.hop.v += 2.5;
+    say(pick(['Hey! That\'s MY rock! 💢', 'Paws off my rock! 💢', 'Who moved my rock?! 💢']), 1800);
+    Sound.chirp();
+  }
   let empty = false;
 
   function update(time, dt) {
@@ -1863,6 +1883,7 @@ const Crab = (() => {
     }
     else if (state === 'walk') {
       walking = true;
+      if (afterWalk === 'push') { angerT = 0.75; P.smile.t = -1; P.lid.t = -0.6; if (!Note.isRevealed()) { say('Oh. Thanks!', 1400); go('idle'); } }
       arm(0, 'walk', 0.35 + 0.3 * Math.sin(time * 9)); arm(1, 'walk', 0.35 + 0.3 * Math.sin(time * 9 + 2));
       const d = V().subVectors(walkTo, root.position).setY(0);
       const dist = d.length(), speed = 1.9 * sp;
@@ -1933,12 +1954,44 @@ const Crab = (() => {
       if (state === 'tapdance') body.rotation.y = smooth(t / dur) * Math.PI * 2;
       if (tt > dur) { if (state === 'tapdance') { body.rotation.y = 0; P.bry.x = 0; } go('idle'); onDanceEnd(); }
     }
+    else if (state === 'angry') {
+      // stomping on the spot, claws up and snapping, glaring at the rock
+      for (let i = 0; i < 2; i++) arm(i, 'up', 0.5 + 0.5 * Math.sin(time * 30 + i * 2), Math.sin(time * 20 + i * Math.PI));
+      P.brz.t = 0.12 * Math.sin(time * 38); P.hop.t = Math.abs(Math.sin(t * 11)) * 0.09;
+      P.smile.t = -1; P.lid.t = -0.55; P.droop.t = 0.3; P.brx.t = 0.1;
+      angerT = 1; walking = true;
+      if (t > 1.2) {
+        if (!Note.isRevealed()) { say('Hmph. Good.', 1400); go('idle'); }
+        else {
+          rockAt.copy(Note.rockSpot());
+          walkTo.set(rockAt.x - reach[1].x - 0.75, 0, rockAt.z - reach[1].z);
+          afterWalk = 'push'; go('walk');
+        }
+      }
+    }
+    else if (state === 'push') {
+      // both claws out, shove the rock back over the paper (waits while the About panel is open)
+      arm(0, 'reach', 0.15); arm(1, 'reach', 0.15);
+      P.brx.t = 0.16; P.by.t = -0.05; P.smile.t = -1; P.lid.t = -0.6; angerT = 1;
+      if (Sheet.isOpen) { t = 0; P.brz.t = 0.05 * Math.sin(time * 6); }
+      else {
+        P.brz.t = 0.1 * Math.sin(t * 30) * (t < 0.4 ? 1 : 0);
+        if (t > 0.4 && !pushed) {
+          pushed = true;
+          if (Note.hideAbout()) { Sound.step(); Sound.pop(); P.hop.v += 1.8; say(pick(['Hmph! Stay hidden!', 'Nobody touches my rock!', 'There. Back where it belongs.']), 1900); }
+        }
+        if (t > 1.3) { pushed = false; go('idle'); }
+      }
+    }
     else if (state === 'sad') {
       arm(0, 'limp', 0.05); arm(1, 'limp', 0.05);
       P.smile.t = -1; P.lid.t = -0.42; P.droop.t = 1; P.by.t = -0.07 + 0.02 * Math.sin(time * 1.3); P.brx.t = 0.12;
       if (!empty) go('idle');
     }
 
+    // anger glow (eases in and out)
+    anger = lerp(anger, angerT, damp(state === 'idle' ? 1.5 : 5, dt)); angerT = 0;
+    for (const m of angerMats) m.emissive.setRGB(anger * 0.5, anger * 0.04, 0);
     // springs
     for (const k of ['by', 'brz', 'brx', 'bry', 'hop', 'smile', 'open', 'lid', 'droop']) P[k].step(dt);
     P.walk.t = walking ? 1 : 0; P.walk.step(dt);
@@ -1970,6 +2023,7 @@ const Crab = (() => {
     if (chip && (state === 'walk' || state === 'grab')) lookTarget.copy(chip.mesh.getWorldPosition(V()));
     else if (cutting && (state === 'walk' || state === 'cut')) lookTarget.copy(ChipsPacket.cutPoint());
     else if (state === 'sad') lookTarget.set(root.position.x, 0, root.position.z + 2.5);
+    else if (state === 'angry' || state === 'push' || (state === 'walk' && afterWalk === 'push')) lookTarget.copy(Note.rockSpot()).setY(0.4);
     else lookTarget.copy(Input.look);
     blinkT -= dt; let blink = 0;
     if (blinkT < 0.12) blink = 1; if (blinkT < 0) blinkT = rand(2, 5);
@@ -2003,7 +2057,7 @@ const Crab = (() => {
       if (o.isBone) B[o.name] = o;
       if (o.isMesh) {
         o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
-        const m = o.material; if (m && m.isMeshStandardMaterial) { m.envMapIntensity = 1.4; m.roughness = Math.min(m.roughness, 0.7); m.color.multiplyScalar(1.12); }
+        const m = o.material; if (m && m.isMeshStandardMaterial) { m.envMapIntensity = 1.4; m.roughness = Math.min(m.roughness, 0.7); m.color.multiplyScalar(1.12); if (!angerMats.includes(m)) angerMats.push(m); }
       }
     });
     const need = ['Bone014_032', 'Bone016_03', 'Bone017_04', 'Bone018_05', 'Bone019_06', 'Bone021_08', 'Bone022_09', 'Bone023_010', 'Bone024_011', 'Bone025_014', 'Bone001_022', 'Bone007_02', 'Bone028_016', 'Bone002_00', 'Bone010_028', 'Bone029_019'];
@@ -2086,7 +2140,7 @@ const Crab = (() => {
   function tap() {
     if (state === 'sad') { P.hop.v += 3; say('All gone... 😢', 2200); Sound.sad(); return; }
     if (state === 'idle' || (state === 'walk' && !chip && !cutting)) { go('tapdance'); Sound.chirp(); say(pick(['Wheee!', 'Hehe, that tickles!', 'Crab rave!', 'Snip snip!'])); return; }
-    P.hop.v += 2.5; say(pick(['Busy eating!', 'Not now, chips!']));
+    P.hop.v += 2.5; say(state === 'angry' || state === 'push' || afterWalk === 'push' ? pick(['Not now! 💢', 'I\'m busy guarding!']) : pick(['Busy!', 'Not now!']));
   }
   function celebrate() { go('dance'); }
   return {
@@ -2094,7 +2148,7 @@ const Crab = (() => {
     get state() { return state; },
     setEmpty(v) { empty = v; if (!v && state === 'sad') go('idle'); },
     onEaten(f) { onEaten = f; }, onDanceEnd(f) { onDanceEnd = f; }, onCut(f) { onCut = f; }, cutSource(f) { cutPending = f; },
-    happyStart() { go('tapdance'); },
+    happyStart() { go('tapdance'); }, guardRock,
     head() { return V(root.position.x, body.position.y + (rig.glb ? 1.2 : 1.45), root.position.z); }
   };
 })();
@@ -2220,6 +2274,8 @@ const Input = { look: V(1.3, 1.6, 6), mouse: new THREE.Vector2(), lastMove: -10 
 const Game = (() => {
   let burst = false;
   Crab.cutSource(() => false);
+  // moving the right-hand rock makes the crab cross: it marches over and pushes the rock back
+  Note.onReveal(() => { say(pick(['Ooh, a secret note!', 'What is under there?'])); setTimeout(() => Crab.guardRock(), 700); });
   function clickPacket() {
     Sound.init();
     ChipsPacket.squash.v -= 3.2;
