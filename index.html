@@ -23,10 +23,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <style>
 /* a clean frame round the full-screen scene: crisp off-white margin (dark at night), rounded corners, hairline edge.
    The huge outer box-shadow paints the margin; the canvas itself still fills the screen. */
-:root{--frame:clamp(10px,2.4vw,28px)}
-#edge{position:fixed;inset:var(--frame);z-index:3;pointer-events:none;border-radius:clamp(16px,2.6vw,28px);
-  box-shadow:0 0 0 100vmax #f3efe6,inset 0 0 0 1px rgba(60,45,20,.16),inset 0 0 18px rgba(30,40,30,.12)}
-html.night #edge{box-shadow:0 0 0 100vmax #121519,inset 0 0 0 1px rgba(200,215,255,.14),inset 0 0 18px rgba(0,0,0,.35)}
+:root{--frame:clamp(5px,1.1vw,12px)}
+#edge{position:fixed;inset:var(--frame);z-index:3;pointer-events:none;border-radius:clamp(12px,1.8vw,20px);
+  box-shadow:0 0 0 100vmax #f3efe6,inset 0 0 0 1px rgba(60,45,20,.12)}
+html.night #edge{box-shadow:0 0 0 100vmax #121519,inset 0 0 0 1px rgba(200,215,255,.1)}
 html #theme,html #mute{top:calc(var(--frame) + 10px)}
 html #mute{right:calc(var(--frame) + 10px)}html #theme{right:calc(var(--frame) + 66px)}
 </style>
@@ -373,7 +373,8 @@ const Beach = (() => {
       const m = new THREE.Mesh(blade, grassM); m.rotation.y = srnd() * Math.PI * 2; m.scale.set(1.6 + srnd(), 1.3 + srnd() * 1.1, 1.3 + srnd());
       m.position.set((srnd() - 0.5) * 0.4, 0, (srnd() - 0.5) * 0.4); m.castShadow = true; t.add(m);
     }
-    t.userData.ph = srnd() * 6; group.add(t); tufts.push(t);
+    // only every other tuft is shown (8 of 16); the rest are still built so the seeded random numbers, and the decor after them, stay put
+    t.userData.ph = srnd() * 6; if (i % 2 === 0) { group.add(t); tufts.push(t); }
   }
 
   deco.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
