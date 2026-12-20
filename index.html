@@ -1260,6 +1260,92 @@ const Particles = (() => {
 })();
 
 /* ============================================================
+   SectionChips: tapping the packet bursts it and four big chips fly out,
+   each with a section name on it; tapping a chip opens that tab of the About panel.
+   ============================================================ */
+const SectionChips = (() => {
+  const SECTIONS = [['about', 'About'], ['hobbies', 'Hobbies'], ['projects', 'Projects'], ['etc', 'Etc']];
+  const TARGETS = [V(-4.7, 0, -1.5), V(-2.9, 0, -3.7), V(-0.4, 0, -4.0), V(1.9, 0, -2.6)];   // an arc above the packet's open end
+  const R = 0.95, K = 0.09, G = -9.8, REST_Y = 0.15;
+  const list = [], hits = [];
+  function label(text) {
+    const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+    const gr = g.createRadialGradient(220, 200, 30, 256, 256, 300);
+    gr.addColorStop(0, '#ffe9a0'); gr.addColorStop(0.6, '#f6c650'); gr.addColorStop(1, '#d9952c');
+    g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(150,80,20,${Math.random() * 0.3})`; g.beginPath(); g.ellipse(Math.random() * 512, Math.random() * 512, 6 + Math.random() * 10, 3 + Math.random() * 6, Math.random() * 3, 0, 7); g.fill(); }
+    for (let i = 0; i < 160; i++) { g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(Math.random() * 512, Math.random() * 512, 4, 4); }
+    let size = 150; g.font = `${size}px "Lilita One", sans-serif`;
+    const w = g.measureText(text).width; if (w > 400) { size *= 400 / w; g.font = `${size}px "Lilita One", sans-serif`; }
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineJoin = 'round'; g.lineWidth = size * 0.14; g.strokeStyle = 'rgba(255,244,214,.9)'; g.strokeText(text, 256, 262);
+    g.fillStyle = '#7a2e0c'; g.fillText(text, 256, 262);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  }
+  function geo(sd) {
+    const g = new THREE.CircleGeometry(R, 40);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      let x = p.getX(i), y = p.getY(i);
+      const a = Math.atan2(y, x), rs = 1 + 0.07 * Math.sin(a * 3 + sd) + 0.04 * Math.sin(a * 7 + sd * 2);
+      x *= rs * 1.12; y *= rs * 0.94;
+      p.setXYZ(i, x, y, K * (x * x - y * y) / R);
+    }
+    g.computeVertexNormals(); return g;
+  }
+  function build() {
+    if (list.length) return;
+    SECTIONS.forEach(([id, text], i) => {
+      const m = new THREE.Mesh(geo(i * 1.9), new THREE.MeshStandardMaterial({ map: label(text), roughness: 0.55, side: THREE.DoubleSide }));
+      m.castShadow = true; m.visible = false; m.userData.section = id; scene.add(m);
+      list.push({ mesh: m, id, state: 'hidden', v: V(), w: V(), hop: 0, flatQ: null, t: 0 });
+      hits.push(m);
+    });
+  }
+  function burst(from) {
+    build();
+    list.forEach((c, i) => {
+      const m = c.mesh, target = TARGETS[i].clone().add(V(rand(-0.25, 0.25), REST_Y, rand(-0.25, 0.25)));
+      m.visible = true; m.position.copy(from); m.scale.setScalar(0.4);
+      const tf = rand(0.85, 1.05) + i * 0.06;
+      c.v.set((target.x - from.x) / tf, (target.y - from.y - 0.5 * G * tf * tf) / tf, (target.z - from.z) / tf);
+      c.w.set(rand(-9, 9), rand(-5, 5), rand(-9, 9));
+      c.flatQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, rand(-0.22, 0.22), 'XZY'));
+      c.state = 'fly'; c.t = 0;
+    });
+  }
+  function hopAll() { for (const c of list) if (c.state === 'ground') { c.hop = 1; } }
+  function tap(o) {
+    const c = list.find(x => x.mesh === o); if (!c || c.state === 'hidden') return false;
+    c.hop = 1; Sound.pop();
+    setTimeout(() => Sheet.open(c.id), 180);
+    return true;
+  }
+  function update(dt) {
+    for (const c of list) {
+      const m = c.mesh;
+      if (c.state === 'fly') {
+        c.v.y += G * dt; m.position.addScaledVector(c.v, dt);
+        m.rotation.x += c.w.x * dt; m.rotation.y += c.w.y * dt; m.rotation.z += c.w.z * dt;
+        m.scale.setScalar(Math.min(1, m.scale.x + dt * 2.2));
+        if (m.position.y < REST_Y && c.v.y < 0) {
+          m.position.y = REST_Y; Sand.impact(m.position); Sound.step();
+          c.state = 'settle'; c.t = 0;
+        }
+      } else if (c.state === 'settle' || c.state === 'ground') {
+        c.t += dt;
+        m.scale.setScalar(lerp(m.scale.x, 1, damp(10, dt)));
+        m.quaternion.slerp(c.flatQ, damp(12, dt));
+        if (c.state === 'settle' && c.t > 0.4) c.state = 'ground';
+        if (c.hop > 0) c.hop = Math.max(0, c.hop - dt * 3.2);
+        m.position.y = REST_Y + Math.sin(c.hop * Math.PI) * 0.35;
+      }
+    }
+  }
+  return { burst, tap, hopAll, update, hits, get out() { return list.some(c => c.state !== 'hidden'); } };
+})();
+
+/* ============================================================
    Sound: everything synthesised with WebAudio
    ============================================================ */
 const Sound = (() => {
@@ -1362,7 +1448,8 @@ const Sheet = (() => {
     panel.scrollTop = 0;
   }
   tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { show(b.dataset.id); Sound.step(); } });
-  function open() {
+  function open(id) {
+    if (id) current = id;
     isOpen = true; openedAt = performance.now(); show(current);
     sheet.classList.add('open'); bg.classList.add('open'); sheet.setAttribute('aria-hidden', 'false');
     Sound.chirp(); setTimeout(() => $('sheetClose').focus(), 50);
@@ -2053,7 +2140,7 @@ const Input = { look: V(1.3, 1.6, 6), mouse: new THREE.Vector2(), lastMove: -10 
 {
   const ray = new THREE.Raycaster();
   let down = null, hoverAt = 0;
-  const targets = () => [ChipsPacket.hit, Crab.hit, ...Note.targets];
+  const targets = () => [ChipsPacket.hit, Crab.hit, ...Note.targets, ...SectionChips.hits];
   function hitTest(cx, cy) {
     const r = canvas.getBoundingClientRect();
     Input.mouse.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
@@ -2087,6 +2174,7 @@ const Input = { look: V(1.3, 1.6, 6), mouse: new THREE.Vector2(), lastMove: -10 
     if (moved > 9 || dt > 600) return;
     const o = hitTest(e.clientX, e.clientY);
     if (o === ChipsPacket.hit) Game.clickPacket();
+    else if (SectionChips.hits.includes(o)) SectionChips.tap(o);
     else if (o === Crab.hit) Crab.tap();
     else if (!o) { const p = sandAt(e.clientX, e.clientY); if (p && Water.isWater(p)) Water.splash(p); }
     else if (Note.targets.includes(o)) { if (Note.tap(o)) return; say(pick(['Did you read my note?', 'I wrote that myself!', 'Nice rock, right?', 'My rock collection!'])); Sound.chirp(); }
@@ -2128,72 +2216,27 @@ const Input = { look: V(1.3, 1.6, 6), mouse: new THREE.Vector2(), lastMove: -10 
 /* ============================================================
    Game state: counts, packet clicks, refill, empty
    ============================================================ */
-const TOTAL = 20;
+// Tapping the packet bursts it open and four big section chips fly out (the crab no longer eats chips).
 const Game = (() => {
-  let left = TOTAL, eaten = 0, out = 0, clicks = 0, finished = false, queued = 0;
-  function sync() { UI.counts(eaten, left); ChipsPacket.setFill(left / TOTAL); }
+  let burst = false;
+  Crab.cutSource(() => false);
   function clickPacket() {
-    ChipsPacket.squash.v -= 3.2;
-    if (left - queued * 2 <= 0) {
-      ChipsPacket.squash.v -= 1.5;
-      if (out > 0 || queued > 0) say("Wait, I'm busy!"); else { say('All gone... 😢', 2200); Sound.sad(); }
-      return;
-    }
-    clicks++;
-    if (clicks === 1) UI.hint(false);
-    queued++;                                // the crab walks over and cuts the bag open
-    if (clicks === 1) say("Leave it to me!"); else if (Math.random() < 0.25) say(pick(['On it!', 'Mine!', 'Snack attack!']));
-  }
-  Crab.cutSource(() => queued > 0 && left > 0);
-  Crab.onCut(() => {
-    const n = Math.min(left, 6, Math.max(2, queued * 2));
-    queued = left - n <= 0 ? 0 : Math.max(0, queued - Math.ceil(n / 2));
-    left -= n; out += n;
-    sync();
-    ChipsPacket.cut();
-    for (let k = 0; k < n; k++) setTimeout(() => { Chip.spawn(ChipsPacket.cutPoint()); Sound.pop(); }, 60 + k * 110);
-  });
-  Crab.onEaten(() => {
-    out--; eaten++; sync();
-    if (left === 0 && out === 0) {
-      finished = true;
-      Particles.confetti(V(0.3, 0, 0.5), lowEnd ? 110 : 160);
-      say('Classic Salted. Worth it!', 2000);
-      Sound.chirp();
-    }
-  });
-  Crab.onDanceEnd(() => {
-    if (finished) { finished = false; Crab.setEmpty(true); setTimeout(() => { say('All gone... 😢', 99, true); Sound.sad(); UI.refill(true); }, 250); }
-    else if (Math.random() < 0.6) say(pick(['More please!', 'Classic Salted. Worth it!', 'Mmm, salty!', 'Mine!', 'More please!']));
-  });
-  // Eating chunks can skip the dance when the queue is long; make sure the empty state still triggers.
-  setInterval(() => { if (finished && Crab.state === 'idle') { finished = false; Crab.setEmpty(true); say('All gone... 😢', 99, true); Sound.sad(); UI.refill(true); } }, 500);
-
-  function refill() {
     Sound.init();
-    left = TOTAL; eaten = 0; out = 0; finished = false; queued = 0;
-    ChipsPacket.seal();
-    UI.refill(false); UI.hush(); UI.hint(true); clicks = 0;
-    Crab.setEmpty(false);
-    sync();
-    ChipsPacket.fill.v += 3;
-    Particles.burst(ChipsPacket.opening(), lowEnd ? 50 : 80);
-    Particles.confetti(V(-0.3, 0, 0.3), lowEnd ? 70 : 110);
-    Sound.jingle();
+    ChipsPacket.squash.v -= 3.2;
+    if (burst) { SectionChips.hopAll(); say(pick(['Tap a chip!', 'Pick one!', 'Go on, tap one!'])); Sound.chirp(); return; }
+    burst = true;
+    UI.hint(false);
+    ChipsPacket.squash.v -= 4; ChipsPacket.setCut(1); ChipsPacket.setFill(0.3);
+    const at = ChipsPacket.opening();
+    Particles.burst(at, lowEnd ? 60 : 90);
+    Particles.confetti(V(-1.2, 0, -1.4), lowEnd ? 70 : 110);
+    Sound.snip(); Sound.pop(); setTimeout(() => Sound.jingle(), 120);
+    SectionChips.burst(at);
     Crab.happyStart();
-    say('Yay, snacks!', 1800);
+    setTimeout(() => say('Tap a chip to read it!', 2400), 700);
   }
-  $('refill').addEventListener('click', refill);
-  function restore(d) {
-    if (d && typeof d.left === 'number' && typeof d.eaten === 'number') {
-      left = clamp(Math.round(d.left), 0, TOTAL); eaten = clamp(Math.round(d.eaten), 0, TOTAL);
-      if (left < TOTAL) { clicks = 1; UI.hint(false); ChipsPacket.setCut(Math.min(1, 0.5 + 0.14 * Math.max(0, Math.ceil((TOTAL - left) / 2) - 1))); }
-      ChipsPacket.setFill(left / TOTAL, true);
-      UI.counts(eaten, left);
-      if (left === 0) { Crab.setEmpty(true); say('All gone... 😢', 99, true); UI.refill(true); }
-    }
-  }
-  return { clickPacket, restore, snapshot: () => ({ eaten, left: left + out, muted: Sound.muted }) };
+  function restore() {}
+  return { clickPacket, restore, snapshot: () => ({ muted: Sound.muted }) };
 })();
 
 /* ============================================================
@@ -2236,6 +2279,7 @@ function tick(dt) {
   Water.update(time, dt);
   ChipsPacket.update(dt);
   Chip.update(dt);
+  SectionChips.update(dt);
   Input.update(time);
   Crab.update(time, dt);
   Particles.update(time, dt);
@@ -2277,7 +2321,6 @@ async function boot(saved) {
   await noteWait;
   setProgress(0.97, 'Almost there…');
   Game.restore(saved);
-  UI.counts(...[Game.snapshot().eaten, Game.snapshot().left]);
   loop();
   renderer.setAnimationLoop(loop);
   setProgress(1);
