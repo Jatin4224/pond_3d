@@ -74,7 +74,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #mute svg,#theme svg{width:26px;height:26px}
 #theme{position:fixed;top:max(12px,env(safe-area-inset-top));right:68px;z-index:7;width:48px;height:48px;border:0;border-radius:50%;background:rgba(255,248,232,.93);display:grid;place-items:center;box-shadow:0 3px 0 rgba(122,27,16,.2)}
 html.night #mute,html.night #theme{background:rgba(205,215,240,.9)}
-html.night #sheet{filter:brightness(.86) saturate(.9)}
+html.night #sheet{filter:brightness(.86) saturate(.9) var(--thick)}
 #help{position:fixed;right:12px;bottom:max(16px,env(safe-area-inset-bottom));z-index:4;color:#fff;font-weight:800;font-size:13px;text-shadow:0 1px 3px rgba(60,30,0,.7);pointer-events:none;text-align:right;max-width:30vw}
 #credit{position:fixed;right:12px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 44px);z-index:4;max-width:30vw;text-align:right;color:#fff;font-size:12px;font-weight:700;line-height:1.3;text-shadow:0 1px 3px rgba(60,30,0,.8)}
 #credit a{color:#fff}
@@ -91,21 +91,21 @@ html.night #sheet{filter:brightness(.86) saturate(.9)}
 <style>
 #sheetBg{position:fixed;inset:0;z-index:30;background:rgba(40,20,5,.35);opacity:0;pointer-events:none;transition:opacity .3s}
 #sheetBg.open{opacity:1;pointer-events:auto}
-#sheet{position:fixed;left:50%;bottom:0;z-index:31;width:min(760px,100%);max-height:min(78vh,640px);display:flex;flex-direction:column;transform:translate(-50%,105%);transition:transform .45s cubic-bezier(.25,1.25,.4,1);border-radius:26px 26px 0 0;background:#e9dcc4 url(stone.webp) center/cover;box-shadow:0 -10px 40px rgba(40,20,5,.35);color:#3a1a10;padding:22px max(18px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-bottom))}
-#sheet.open{transform:translate(-50%,0)}
-#sheet::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(rgba(255,250,240,.35),rgba(255,250,240,.6));pointer-events:none}
-#sheet>*{position:relative}
-#sheet .grip{width:54px;height:6px;border-radius:9px;background:rgba(90,55,25,.35);margin:-8px auto 10px}
-#sheet h2{margin:0 52px 12px 4px;font:clamp(32px,5vw,44px)/1.05 "Lilita One",sans-serif;color:#b85c0f;text-shadow:0 2px 0 rgba(255,255,255,.6)}
-#sheetClose{position:absolute;top:14px;right:14px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,248,232,.92);color:#3a1a10;font:28px/1 "Lilita One",sans-serif;box-shadow:0 3px 0 rgba(122,27,16,.2)}
+/* About panel: a thick sheet of the same torn paper the notes use, centred on screen */
+#sheet{--thick:drop-shadow(0 1.5px 0 #d9b57a) drop-shadow(0 1.5px 0 #c9a061) drop-shadow(0 1.5px 0 #b88c4f) drop-shadow(0 1.5px 0 #a47a40) drop-shadow(0 2px 0 #8c6532) drop-shadow(0 18px 22px rgba(40,20,5,.45));position:fixed;left:50%;top:50%;z-index:31;width:min(700px,calc(100% - 28px));max-height:min(84vh,660px);display:flex;flex-direction:column;background:url(paper.webp) center/100% 100% no-repeat;filter:var(--thick);color:#3a1a10;padding:clamp(34px,6vw,52px) clamp(30px,7vw,60px) clamp(48px,8vw,70px);opacity:0;visibility:hidden;transform:translate(-50%,-46%) perspective(900px) rotateX(14deg) scale(.92);transition:transform .45s cubic-bezier(.25,1.3,.4,1),opacity .25s,visibility 0s .45s}
+#sheet.open{opacity:1;visibility:visible;transform:translate(-50%,-50%) perspective(900px) rotateX(0) rotate(-.6deg) scale(1);transition:transform .45s cubic-bezier(.25,1.3,.4,1),opacity .2s}
+#sheet .grip{display:none}
+#sheet h2{margin:0 52px 12px 4px;font:clamp(32px,5vw,44px)/1.05 "Lilita One",sans-serif;color:#9a4a0c}
+#sheetClose{position:absolute;top:clamp(22px,4vw,34px);right:clamp(24px,5vw,44px);width:44px;height:44px;border:2px solid rgba(122,70,25,.35);border-radius:50%;background:rgba(255,246,226,.7);color:#3a1a10;font:28px/1 "Lilita One",sans-serif}
+#sheetClose:focus-visible,#tabs button:focus-visible{outline:3px solid #9a4a0c;outline-offset:2px}
 #tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-#tabs button{min-height:44px;padding:8px 16px;border:0;border-radius:99px;background:rgba(255,248,232,.75);color:#b85c0f;font:20px/1 "Lilita One",sans-serif}
-#tabs button[aria-selected=true]{background:#b85c0f;color:#fff8e8}
-#panel{overflow:auto;background:rgba(255,250,240,.88);border-radius:18px;padding:18px 20px;font-size:16.5px;line-height:1.6;max-width:68ch}
+#tabs button{min-height:44px;padding:8px 16px;border:2px solid rgba(154,74,12,.35);border-radius:99px;background:rgba(255,248,232,.45);color:#9a4a0c;font:20px/1 "Lilita One",sans-serif}
+#tabs button[aria-selected=true]{background:#9a4a0c;border-color:#9a4a0c;color:#fff8e8}
+#panel{overflow:auto;background:none;padding:4px 4px 0;font-size:16.5px;line-height:1.6;max-width:68ch}
 #panel h3{margin:0 0 6px;font:24px/1.15 "Lilita One",sans-serif;color:#7a1b10}
 #panel p{margin:0 0 10px}#panel ul{margin:0 0 10px;padding-left:1.2em}#panel li{margin:4px 0}
-#panel a{color:#b85c0f}
-#panel small{display:block;margin-top:10px;color:#8a6a4a;font-size:13px}
+#panel a{color:#8a3f08}
+#panel small{display:block;margin-top:10px;color:#7a5634;font-size:13px}
 </style>
 <div id="sheetBg"></div>
 <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true">
