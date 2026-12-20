@@ -19,7 +19,32 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </style>
 </head>
 <body>
+<div class="page">
+<nav class="pills" aria-label="Site">
+  <a class="pill pill-dark" href="#top" aria-label="Back to top"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/></svg></a>
+  <div class="pill pill-light" role="group" aria-label="Scene settings">
+  <button id="theme" aria-label="Switch to night" title="Switch to night"><svg viewBox="0 0 24 24" fill="none" stroke="#3a1a10" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path id="moonIco" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="#ffcc1f"/><g id="sunIco" style="display:none"><circle cx="12" cy="12" r="4.2" fill="#ffcc1f"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg></button>
+  <button id="mute" aria-label="Mute sound" title="Mute sound"><svg viewBox="0 0 24 24" fill="none" stroke="#3a1a10" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#ffcc1f"/><path id="w1" d="M16.5 8.5a5 5 0 0 1 0 7"/><path id="w2" d="M19 6a8.5 8.5 0 0 1 0 12"/><path id="mx" d="M16 9l6 6M22 9l-6 6" style="display:none"/></svg></button>
+  </div>
+</nav>
+<main id="top">
+<div class="hero" id="hero">
 <canvas id="c" aria-label="3D beach scene with a crab and a chips packet"></canvas>
+<div id="load"><div class="lc"><div class="crabby"><i></i><i></i></div><p id="lt">Loading the beach…</p><div class="bar"><b id="lb"></b></div></div></div>
+<div id="arrow" aria-hidden="true"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M15 4h14v16h9L22 40 6 20h9z" fill="#ffcc1f" stroke="#7a1b10" stroke-width="3" stroke-linejoin="round"/></svg></div>
+<div id="bubble" aria-live="polite"><span id="btext"></span></div>
+<button id="refill" hidden>Refill Packet</button>
+</div>
+<section class="intro" aria-label="Introduction">
+  <p class="hey">Hey there,</p>
+  <p class="me">I'm <b>Your Name</b>, a <span class="sel" id="sel"><span class="sel-bar" role="toolbar" aria-label="Text style"><button type="button" data-k="b" aria-pressed="false" aria-label="Bold"><b>B</b></button><button type="button" data-k="i" aria-pressed="false" aria-label="Italic"><i>I</i></button><button type="button" data-k="u" aria-pressed="false" aria-label="Underline"><u>U</u></button><button type="button" data-k="e" aria-label="Add an emoji">🙂</button></span><span class="sel-text" id="selText" contenteditable="true" spellcheck="false" role="textbox" aria-label="Your role, editable">creative developer</span><i class="h tl"></i><i class="h tr"></i><i class="h bl"></i><i class="h br"></i></span> based in <b>Your City</b>.</p>
+  <p>I like making <b>playful</b> little worlds for the web 🦀, full of <b>small details</b> 🫧 that make people want to poke at them. The beach above is one of them: tap the chips packet and see what the crab does.</p>
+  <p>Say hi at <span class="tag">@yourhandle</span>. I'm open to new projects.</p>
+  <p class="sample">Sample text: replace it with your own.</p>
+</section>
+</main>
+<footer class="credits">Crab model: <a href="https://sketchfab.com/3d-models/cartoon-crab-animated-5bb75116e37d475abce48c9bb2d5a305" target="_blank" rel="noopener">Cartoon Crab (Animated)</a> by Jungle Jim · Rocks: <a href="https://sketchfab.com/3d-models/lowpoly-rock-07-7c3f76de09d941f199b965860321a90f" target="_blank" rel="noopener">Lowpoly rock 07</a>, <a href="https://sketchfab.com/3d-models/rock-scan-13-8ffb23ed14824fc29f53dde52398e22b" target="_blank" rel="noopener">Rock Scan 13</a> and <a href="https://sketchfab.com/3d-models/lowpoly-rock-04-364f2813686c4a5b8d22da1c9348d195" target="_blank" rel="noopener">Lowpoly rock 04</a> by Loïc Norgeot · all <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></footer>
+</div>
 
 <style>
 #load{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:linear-gradient(#2f8fe8,#9fd8fb 60%,#f6dfae 60%);transition:opacity .6s}
@@ -33,7 +58,6 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .crabby i:first-child{left:20px}.crabby i:last-child{right:20px}
 @keyframes hop{to{transform:translateY(-14px) rotate(4deg)}}
 </style>
-<div id="load"><div class="lc"><div class="crabby"><i></i><i></i></div><p id="lt">Loading the beach…</p><div class="bar"><b id="lb"></b></div></div></div>
 
 <style>
 #title{position:fixed;top:max(14px,env(safe-area-inset-top));left:64px;right:64px;text-align:center;pointer-events:none;z-index:5}
@@ -56,8 +80,6 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #bubble.pop span{animation:pop .4s cubic-bezier(.3,1.7,.5,1)}
 @keyframes pop{from{transform:translateX(-50%) scale(.3)}to{transform:translateX(-50%) scale(1)}}
 </style>
-<div id="arrow" aria-hidden="true"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M15 4h14v16h9L22 40 6 20h9z" fill="#ffcc1f" stroke="#7a1b10" stroke-width="3" stroke-linejoin="round"/></svg></div>
-<div id="bubble" aria-live="polite"><span id="btext"></span></div>
 
 <style>
 #hud{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:10px;padding:10px 20px;border-radius:99px;background:rgba(255,248,232,.93);box-shadow:0 4px 0 rgba(122,27,16,.18),0 10px 24px rgba(0,40,80,.18);font-weight:800;font-size:clamp(15px,2.3vw,18px);white-space:nowrap}
@@ -81,11 +103,7 @@ html.night #sheet{filter:brightness(.86) saturate(.9) var(--thick)}
 @media(max-width:760px){#help{display:none}#credit{left:0;right:0;max-width:none;bottom:auto;top:calc(max(14px,env(safe-area-inset-top)) + 112px);text-align:center;font-size:11px}#hud{padding:9px 16px;gap:7px}#hud b{font-size:21px}}
 </style>
 <div id="hud" role="status">Chips eaten: <b id="eaten">0</b><span class="sep">/</span>Chips left: <b id="left">20</b></div>
-<button id="refill" hidden>Refill Packet</button>
-<button id="theme" aria-label="Switch to night" title="Switch to night"><svg viewBox="0 0 24 24" fill="none" stroke="#3a1a10" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path id="moonIco" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="#ffcc1f"/><g id="sunIco" style="display:none"><circle cx="12" cy="12" r="4.2" fill="#ffcc1f"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg></button>
-<button id="mute" aria-label="Mute sound" title="Mute sound"><svg viewBox="0 0 24 24" fill="none" stroke="#3a1a10" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#ffcc1f"/><path id="w1" d="M16.5 8.5a5 5 0 0 1 0 7"/><path id="w2" d="M19 6a8.5 8.5 0 0 1 0 12"/><path id="mx" d="M16 9l6 6M22 9l-6 6" style="display:none"/></svg></button>
 <div id="help">Hover over the sand to draw in it · drag to tilt · scroll to zoom · click the crab</div>
-<div id="credit">Crab model: <a href="https://sketchfab.com/3d-models/cartoon-crab-animated-5bb75116e37d475abce48c9bb2d5a305" target="_blank" rel="noopener">Cartoon Crab (Animated)</a> by Jungle Jim · Rocks: <a href="https://sketchfab.com/3d-models/lowpoly-rock-07-7c3f76de09d941f199b965860321a90f" target="_blank" rel="noopener">Lowpoly rock 07</a>, <a href="https://sketchfab.com/3d-models/rock-scan-13-8ffb23ed14824fc29f53dde52398e22b" target="_blank" rel="noopener">Rock Scan 13</a> and <a href="https://sketchfab.com/3d-models/lowpoly-rock-04-364f2813686c4a5b8d22da1c9348d195" target="_blank" rel="noopener">Lowpoly rock 04</a> by Loïc Norgeot · all <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></div>
 
 
 <style>
@@ -115,6 +133,59 @@ html.night #sheet{filter:brightness(.86) saturate(.9) var(--thick)}
   <div id="tabs" role="tablist"></div>
   <div id="panel" role="tabpanel"></div>
 </section>
+<style>
+/* ---------- Portfolio page: the beach lives in a feathered card, with an intro underneath ---------- */
+:root{--pg:#f3efe6;--tx:#24211c;--mut:#6f685c;--line:#ddd6c8;--selc:#3e6bd6}
+html.night{--pg:#121519;--tx:#e9e5dc;--mut:#a39d91;--line:#2c3138;--selc:#7fa2ff}
+html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;background:var(--pg);color:var(--tx);transition:background .5s,color .5s}
+.page{min-height:100svh;display:flex;flex-direction:column;align-items:center;gap:clamp(14px,2.4vw,22px);padding:max(14px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom))}
+.pills{display:flex;gap:8px;align-items:center}
+.pill{height:40px;border-radius:99px;display:flex;align-items:center;justify-content:center}
+.pill-dark{width:52px;background:var(--tx);color:var(--pg)}
+.pill-light{gap:2px;padding:0 4px;background:#fff;border:1px solid var(--line)}
+html.night .pill-light{background:#1b1f25}
+.pill:focus-visible,.pill button:focus-visible{outline:2px solid var(--selc);outline-offset:3px}
+.pills #theme,.pills #mute{position:static;width:34px;height:34px;border-radius:50%;background:none;box-shadow:none}
+.pills #theme svg,.pills #mute svg{width:20px;height:20px}
+html.night .pills #theme,html.night .pills #mute{background:none}
+html.night .pills svg{stroke:#e9e5dc}
+main{width:100%;display:flex;flex-direction:column;align-items:center}
+.hero{position:relative;width:min(72vw,1100px,calc(66svh * 1.5));aspect-ratio:3/2;border-radius:30px;overflow:hidden;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent);-webkit-mask-composite:source-in;
+  mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent);mask-composite:intersect}
+.hero #c{position:absolute;inset:0;width:100%;height:100%}
+.hero #load{position:absolute;background:var(--pg)}
+.hero #load p{color:var(--mut);text-shadow:none}
+.hero #load .bar{background:var(--line)}
+.hero #arrow,.hero #bubble{position:absolute}
+.hero #refill{position:absolute;bottom:12%;min-height:48px;padding:10px 24px;font-size:20px}
+.intro{width:min(72vw,1100px,calc(66svh * 1.5));padding:0 7%;margin-top:clamp(10px,2vw,20px);font:15px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;user-select:text;-webkit-user-select:text}
+.intro p{max-width:34rem;margin:0 0 .9em}
+.intro .hey{margin-bottom:0}
+.intro .me{margin-top:2.9em}
+.intro b{font-weight:650}
+.intro .tag{display:inline-block;padding:0 .5em;border:1px solid var(--line);border-radius:6px;background:rgba(127,120,105,.1);font-size:.92em}
+.intro .sample{color:var(--mut);font-size:12.5px}
+/* the "selected text" chip with its little style toolbar */
+.sel{position:relative;display:inline-block;margin:0 .2em;padding:0 .45em;border:1px solid var(--selc);vertical-align:baseline}
+.sel-text{font:600 1.35em/1 Caveat,cursive;outline:none;color:var(--tx)}
+.sel-text.b{font-weight:700;text-shadow:.4px 0 currentColor}.sel-text.i{font-style:italic}.sel-text.u{text-decoration:underline}
+.sel:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--selc) 25%,transparent)}
+.sel .h{position:absolute;width:6px;height:6px;background:var(--pg);border:1px solid var(--selc)}
+.sel .tl{left:-4px;top:-4px}.sel .tr{right:-4px;top:-4px}.sel .bl{left:-4px;bottom:-4px}.sel .br{right:-4px;bottom:-4px}
+.sel-bar{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:8px;background:var(--pg);white-space:nowrap}
+.sel-bar button{min-width:28px;height:26px;padding:0 6px;border:0;border-radius:5px;background:none;color:var(--tx);font:13px/1 ui-sans-serif,system-ui,sans-serif}
+.sel-bar button[aria-pressed=true]{background:color-mix(in srgb,var(--selc) 18%,transparent)}
+.sel-bar button:focus-visible{outline:2px solid var(--selc);outline-offset:1px}
+.credits{width:min(72vw,1100px,calc(66svh * 1.5));padding:0 7%;margin-top:auto;color:var(--mut);font:12px/1.5 ui-sans-serif,system-ui,sans-serif;user-select:text;-webkit-user-select:text}
+.credits a{color:inherit}
+.intro a:focus-visible,.credits a:focus-visible{outline:2px solid var(--selc);outline-offset:2px}
+@media (max-width:760px){
+  .hero{width:100%;aspect-ratio:4/5;max-height:70svh}
+  .intro,.credits{width:100%;padding:0 4%}
+  .intro{margin-top:30px}
+}
+</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -172,7 +243,7 @@ const HORIZON = new THREE.Color('#cdeeff');
 scene.fog = new THREE.Fog(HORIZON, 40, 150);
 
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 600);
-camera.position.set(0.5, 20.5, 5.6);
+camera.position.set(0.6, 26, 7.1); // pulled back so the pond around the island shows in the card
 const controls = new OrbitControls(camera, canvas);
 controls.target.set(0.1, 0, 0.35);
 controls.enableDamping = true; controls.dampingFactor = 0.08;
@@ -624,8 +695,8 @@ const Night = (() => {
   }
   const sg = new THREE.BufferGeometry();
   sg.setAttribute('position', new THREE.BufferAttribute(spos, 3)); sg.setAttribute('aSeed', new THREE.BufferAttribute(sseed, 1)); sg.setAttribute('aSea', new THREE.BufferAttribute(ssea, 1));
-  const speckU = { uT: { value: 0 }, uK: { value: 0 }, uPx: { value: renderer.getPixelRatio() * innerHeight / 800 } };
-  addEventListener('resize', () => { speckU.uPx.value = renderer.getPixelRatio() * innerHeight / 800; });
+  const speckU = { uT: { value: 0 }, uK: { value: 0 }, uPx: { value: renderer.getPixelRatio() * canvas.clientHeight / 800 } };
+  addEventListener('resize', () => { speckU.uPx.value = renderer.getPixelRatio() * canvas.clientHeight / 800; });
   const specks = new THREE.Points(sg, new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, uniforms: speckU,
     vertexShader: `uniform float uT,uK,uPx;attribute float aSeed,aSea;varying float vTw;varying float vA;
@@ -791,6 +862,11 @@ const Water = (() => {
     shadow.renderOrder = 5; shadow.scale.setScalar(size * 2.2); scene.add(shadow);
     fish.push({ g, geo, base, shadow, dartT: rand(3, 9), a: Math.random() * Math.PI * 2, r: rand(10.6, 12.6), dir: Math.random() < 0.5 ? 1 : -1, speed: rand(0.25, 0.45), phase: Math.random() * 9, boost: 0, push: 0 });
   }
+  // lanes: the koi swim an oval fitted to the visible pond (set from the card size on resize)
+  const lane = { x0: 9.4, x1: 13.6, z0: 9.2, z1: 12 };
+  function setLanes(hx, hz) { lane.x0 = 9.4; lane.x1 = Math.max(10, hx - 1.3); lane.z0 = 9.2; lane.z1 = Math.max(9.8, hz - 1.1); }
+  const lanePos = (a, r) => { const t = (r - 10.4) / 3.2; return [ISL.x + Math.cos(a) * lerp(lane.x0, lane.x1, t), ISL.z + Math.sin(a) * lerp(lane.z0, lane.z1, t)]; };
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function swim(f, time) {
     const p = f.geo.attributes.position, b = f.base, w = time * 6.5 * (1 + f.boost * 0.6) + f.phase, flap = Math.sin(time * 3.1 + f.phase);
     for (let i = 0; i < p.count; i++) {
@@ -823,18 +899,18 @@ const Water = (() => {
   function update(time, dt) {
     const now = performance.now() / 1000;
     for (const f of fish) {
-      const fx = ISL.x + Math.cos(f.a) * f.r, fz = ISL.z + Math.sin(f.a) * f.r;
+      const [fx, fz] = lanePos(f.a, f.r);
       // dart away from a nearby touch
       if (now - flee.t < 0.6) { const d = Math.hypot(fx - flee.p.x, fz - flee.p.z); if (d < 2) { f.boost = Math.min(3.5, f.boost + (2 - d) * 3 * dt); f.push += (Math.sign(Math.hypot(fx - ISL.x, fz - ISL.z) - Math.hypot(flee.p.x - ISL.x, flee.p.z - ISL.z)) || 1) * dt * 1.5; } }
       f.dartT -= dt; if (f.dartT <= 0) { f.dartT = rand(4, 10); f.boost = Math.max(f.boost, rand(1.2, 2.2)); }
       f.boost *= 1 - 1.8 * dt;
-      const sp = f.speed * (1 + f.boost) * (0.85 + 0.15 * Math.sin(time * 0.7 + f.phase));
+      const sp = f.speed * (calm ? 0.5 : 1) * (1 + f.boost) * (0.85 + 0.15 * Math.sin(time * 0.7 + f.phase));
       f.a += f.dir * sp * dt / f.r;
       f.r = clamp(f.r + f.push * dt + Math.sin(time * 0.35 + f.phase) * 0.45 * dt, 10.4, 13.6);
       f.push *= 1 - 2 * dt;
-      const x = ISL.x + Math.cos(f.a) * f.r, z = ISL.z + Math.sin(f.a) * f.r;
+      const [x, z] = lanePos(f.a, f.r), t = (f.r - 10.4) / 3.2;
       f.g.position.set(x, SEA_Y + Math.sin(time * 1.3 + f.phase) * 0.03, z);
-      const tx = -Math.sin(f.a) * f.dir, tz = Math.cos(f.a) * f.dir;
+      const tx = -Math.sin(f.a) * lerp(lane.x0, lane.x1, t) * f.dir, tz = Math.cos(f.a) * lerp(lane.z0, lane.z1, t) * f.dir;
       f.g.rotation.y = Math.atan2(tx, tz) + Math.sin(time * 6.5 * (1 + f.boost * 0.6) + f.phase - 1.2) * 0.05;
       swim(f, time);
       f.shadow.position.set(x + 0.28, -0.16, z + 0.34); f.shadow.rotation.y = f.g.rotation.y;
@@ -847,7 +923,7 @@ const Water = (() => {
       r.m.material.opacity = (1 - k) * (0.55 + 0.4 * Night.k);
     }
   }
-  return { update, touch, splash, isWater };
+  return { update, touch, splash, isWater, setLanes };
 })();
 
 /* ============================================================
@@ -2015,7 +2091,7 @@ const UI = (() => {
   const bubble = $('bubble'), btext = $('btext'), arrow = $('arrow');
   let bubbleT = 0, sticky = false;
   const tmp = V();
-  function project(p) { tmp.copy(p).project(camera); return [(tmp.x * 0.5 + 0.5) * innerWidth, (-tmp.y * 0.5 + 0.5) * innerHeight, tmp.z < 1]; }
+  function project(p) { tmp.copy(p).project(camera); return [(tmp.x * 0.5 + 0.5) * canvas.clientWidth, (-tmp.y * 0.5 + 0.5) * canvas.clientHeight, tmp.z < 1]; }
   function setCount(id, v) { const el = $(id); if (el.textContent !== String(v)) { el.textContent = v; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } }
   return {
     say(text, ms = 1700, stick = false) {
@@ -2206,18 +2282,42 @@ $('mute').addEventListener('click', () => { Sound.init(); Sound.setMuted(!Sound.
 paintMute();
 
 /* ============================================================
+   Intro: the "selected text" chip. B / I / U toggle styles on it, the emoji button cycles a little emoji.
+   ============================================================ */
+{
+  const txt = $('selText'), EMO = ['', ' 🦀', ' 🍟', ' 🐟', ' ✨'];
+  let ei = 0;
+  $('sel').querySelector('.sel-bar').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.k === 'e') {
+      const base = txt.textContent.replace(/\s*(🦀|🍟|🐟|✨)$/u, '');
+      ei = (ei + 1) % EMO.length; txt.textContent = base + EMO[ei];
+      return;
+    }
+    const on = txt.classList.toggle(b.dataset.k);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  txt.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); txt.blur(); } });
+}
+
+/* ============================================================
    Resize + main loop + boot
    ============================================================ */
 function resize() {
-  const w = innerWidth, h = innerHeight, a = w / h;
+  const w = Math.max(1, canvas.clientWidth), h = Math.max(1, canvas.clientHeight), a = w / h;
   renderer.setSize(w, h, false);
   camera.aspect = a;
-  camera.fov = a < 1 ? Math.min(80, 44 + (1 - a) * 64) : 44;
+  // fit the island plus a band of pond: about 12 units above/below the centre, or 11 to each side on tall cards
+  const half = a >= 1.15 ? 12 : 11 / Math.min(a, 1.15) * 1.1;
+  camera.fov = Math.min(80, 2 * Math.atan(half / 27) * 180 / Math.PI);
   camera.updateProjectionMatrix();
+  Water.setLanes(half * a * 0.88, half * 0.86);
   controls.update(); camera.updateMatrixWorld();
   Note.layout();
 }
-addEventListener('resize', resize); resize();
+addEventListener('resize', resize); new ResizeObserver(resize).observe(canvas); resize();
+// let the mouse wheel scroll the page instead of zooming the scene
+$('hero').addEventListener('wheel', e => e.stopPropagation(), { capture: true });
 
 const clock = new THREE.Clock();
 let time = 0;

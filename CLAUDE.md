@@ -26,6 +26,9 @@ A top-down view of a round-ish sand island (circle blended with a rounded square
 - Dark stones half-sunk along the shore, grass tufts on the island edge, starfish, pebbles, shells.
 - Sound effects are all WebAudio (pop, crunch, snip, chirp, sand swish, sad trombone, refill jingle, surf ambience) with a mute button.
 
+- **Portfolio layout** (newest): the page is a light, scrollable portfolio. Top centre: two pills (dark home pill, light pill with the night and mute buttons). Then `.hero`, a 3:2 card (4:5-ish on phones) with feathered edges (CSS mask) holding the 3D canvas, speech bubble, hint arrow and Refill button. The renderer and camera size to the card (`resize()` + ResizeObserver); the camera sits further back so the pond shows, and the koi swim an oval lane fitted to the card (`Water.setLanes`). The mouse wheel scrolls the page, not the scene. Under the card: `.intro` (placeholder copy marked "Sample text") with an editable "selected text" chip and a B/I/U/emoji toolbar, then `.credits` footer (the CC BY credits now live here as well as in the About sheet).
+- **About panel**: a centred, thick sheet of the torn note paper (`paper.webp`, stacked drop-shadows for thickness).
+
 ## Things to know before editing
 
 - The **About sheet text is sample placeholder copy** (marked "Sample text: replace it with your own"). The owner still needs to supply real content.
