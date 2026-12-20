@@ -693,27 +693,115 @@ const Night = (() => {
 const Water = (() => {
   const SEA_Y = -0.27;
   const fish = [];
-  const PAL = [['#d97a2f', '#efe9d8'], ['#efe9d8', '#d97a2f'], ['#e3b341', '#1c1c1a'], ['#efe9d8', '#1c1c1a'], ['#d97a2f', '#1c1c1a'], ['#efe9d8', '#e0662a'], ['#e8a33a', '#efe9d8']];
-  const bodyG = new THREE.SphereGeometry(1, 22, 14), spotG = new THREE.SphereGeometry(1, 10, 8);
-  { const b = bodyG.attributes.position; for (let i = 0; i < b.count; i++) { const z = b.getZ(i), k = z < 0 ? 1 + 0.6 * z : 1 - 0.12 * z * z; b.setX(i, b.getX(i) * k); b.setY(i, b.getY(i) * k); } bodyG.computeVertexNormals(); }
-  const shTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const r = g.createRadialGradient(32, 32, 2, 32, 32, 32); r.addColorStop(0, 'rgba(0,0,0,.55)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
-  const shGeo = new THREE.PlaneGeometry(0.5, 1.15); shGeo.rotateX(-Math.PI / 2);
-  const finShape = new THREE.Shape(); finShape.moveTo(0, 0); finShape.quadraticCurveTo(0.22, -0.12, 0.2, -0.42); finShape.quadraticCurveTo(0, -0.3, -0.2, -0.42); finShape.quadraticCurveTo(-0.22, -0.12, 0, 0);
-  const finG = new THREE.ShapeGeometry(finShape); finG.rotateX(-Math.PI / 2);
+  // Koi: each fish is one flat strip seen from above, painted on a canvas (body, pattern, see-through fins)
+  // and bent every frame so the body swims in an S-wave and the side fins flap.
+  const KW = 192, KH = 512, KL = 1.25, KWD = KL * KW / KH, KCX = KW / 2;
+  const VARIETIES = [
+    { base: '#f4efe3', fin: '#f7f2e8', patches: [['#d8401c', 4]] },                      // white with red (kohaku)
+    { base: '#f4efe3', fin: '#f7f2e8', patches: [['#d8401c', 3]], spots: '#1a1918' },     // white, red, black dots (sanke)
+    { base: '#1e1c1a', fin: '#38322c', patches: [['#d8401c', 3], ['#f4efe3', 2]] },      // black with red and white (showa)
+    { base: '#e8ae38', fin: '#f2cd70', metal: true },                                    // solid gold (ogon)
+    { base: '#e0692a', fin: '#efa46a', patches: [['#f4efe3', 2]] },                      // orange with white
+    { base: '#f4efe3', fin: '#f7f2e8', crown: '#d8401c' },                               // white with a red crown (tancho)
+    { base: '#efebe3', fin: '#e6e2da', patches: [['#1c1b1a', 4]] },                      // black and white
+    { base: '#edc04a', fin: '#f5d985', patches: [['#f8f3e8', 2]], metal: true },          // yellow-gold with white
+  ];
+  const ky = s => KH * (0.98 - 0.96 * s);                     // s: 0 = nose, 1 = tail tip (canvas top is the tail)
+  const khw = s => s <= 0 ? 0 : s >= 0.76 ? 8 : Math.max(46 * Math.pow(s / 0.8, 0.42) * Math.pow(1 - s / 0.8, 0.85) / 0.447, s > 0.6 ? 8 : 0);
+  function bodyPath(g) {
+    g.beginPath();
+    for (let s = 0; s <= 0.76; s += 0.01) g.lineTo(KCX - khw(s), ky(s));
+    for (let s = 0.76; s >= 0; s -= 0.01) g.lineTo(KCX + khw(s), ky(s));
+    g.closePath();
+  }
+  function tailPath(g, spread) {
+    g.beginPath(); g.moveTo(KCX - 7, ky(0.7));
+    g.bezierCurveTo(KCX - 30 * spread, ky(0.78), KCX - 78 * spread, ky(0.92), KCX - 50 * spread, ky(1.01));
+    g.quadraticCurveTo(KCX - 16, ky(0.94), KCX, ky(0.91));
+    g.quadraticCurveTo(KCX + 16, ky(0.94), KCX + 50 * spread, ky(1.01));
+    g.bezierCurveTo(KCX + 78 * spread, ky(0.92), KCX + 30 * spread, ky(0.78), KCX + 7, ky(0.7));
+    g.closePath();
+  }
+  function finPath(g, side, s0, reach, len, back) {
+    const x0 = KCX + side * khw(s0) * 0.85;
+    g.beginPath(); g.moveTo(x0, ky(s0));
+    g.quadraticCurveTo(KCX + side * reach, ky(s0 + len * 0.3), KCX + side * reach * 0.92, ky(s0 + len));
+    g.quadraticCurveTo(KCX + side * (reach * 0.6), ky(s0 + len * 0.85), KCX + side * khw(s0 + back) * 0.8, ky(s0 + back));
+    g.closePath();
+  }
+  const FINS = [[0.19, 90, 0.18, 0.09], [0.43, 50, 0.11, 0.06]];   // pectoral and pelvic: start, reach (px), length, attach length
+  function finsAndTail(g, each) {
+    tailPath(g, 1); each(0.7, 1);
+    for (const [s0, reach, len, back] of FINS) for (const side of [-1, 1]) { finPath(g, side, s0, reach, len, back); each(s0, s0 + len); }
+  }
+  function blob(g, x, y, rx, ry, rot) {
+    g.beginPath();
+    for (let i = 0; i <= 12; i++) { const a = i / 12 * Math.PI * 2, k = 0.75 + Math.random() * 0.45; g.lineTo(x + Math.cos(a + rot) * rx * k, y + Math.sin(a + rot) * ry * k); }
+    g.closePath(); g.fill();
+  }
+  function paintKoi(v) {
+    const c = document.createElement('canvas'); c.width = KW; c.height = KH; const g = c.getContext('2d');
+    const rgba = (hex, a) => { const k = new THREE.Color(hex); return `rgba(${k.r * 255 | 0},${k.g * 255 | 0},${k.b * 255 | 0},${a})`; };
+    // fins and tail: translucent, fading towards the edge, with fine rays
+    finsAndTail(g, (s0, s1) => {
+      const gr = g.createLinearGradient(0, ky(s0), 0, ky(s1));
+      gr.addColorStop(0, rgba(v.fin, 0.9)); gr.addColorStop(1, rgba(v.fin, 0.38));
+      g.fillStyle = gr; g.fill();
+      g.save(); g.clip(); g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 1;
+      for (let i = -12; i <= 12; i++) { g.beginPath(); g.moveTo(KCX, ky(s0 - 0.02)); g.lineTo(KCX + i * 9, ky(s1 + 0.02)); g.stroke(); }
+      g.restore();
+    });
+    // body
+    bodyPath(g); g.fillStyle = v.base; g.fill();
+    g.save(); bodyPath(g); g.clip();
+    for (const [col, n] of v.patches || []) {
+      g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 3;
+      for (let i = 0; i < n; i++) { const s = rand(0.06, 0.66); blob(g, KCX + rand(-15, 15), ky(s), rand(18, 32), rand(26, 58), rand(-0.3, 0.3)); }
+    }
+    if (v.crown) { g.fillStyle = v.crown; g.shadowColor = v.crown; g.shadowBlur = 3; blob(g, KCX, ky(0.09), 16, 13, 0); }
+    if (v.spots) { g.fillStyle = v.spots; g.shadowBlur = 1; g.shadowColor = v.spots; for (let i = 0; i < 6; i++) blob(g, KCX + rand(-18, 18), ky(rand(0.2, 0.68)), rand(4, 8), rand(5, 10), 0); }
+    g.shadowBlur = 0;
+    // faint scales over the back
+    g.strokeStyle = v.metal ? 'rgba(255,250,220,.22)' : 'rgba(0,0,0,.07)'; g.lineWidth = 0.8;
+    for (let y = ky(0.7), row = 0; y < ky(0.13); y += 5.5, row++) for (let x = KCX - 44 + (row % 2) * 3; x < KCX + 44; x += 6) { g.beginPath(); g.arc(x, y, 3.2, Math.PI * 0.15, Math.PI * 0.85); g.stroke(); }
+    // roundness: darker towards the edges, a soft highlight down the spine
+    g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 12; g.lineWidth = 10; g.strokeStyle = 'rgba(0,0,0,.28)'; bodyPath(g); g.stroke();
+    g.shadowBlur = 6; g.shadowColor = 'rgba(255,255,255,.5)'; g.fillStyle = 'rgba(255,255,255,.16)';
+    g.beginPath(); g.ellipse(KCX, ky(0.34), 5, KH * 0.25, 0, 0, 7); g.fill();
+    g.restore();
+    // eyes
+    g.fillStyle = 'rgba(15,12,10,.85)';
+    for (const side of [-1, 1]) { g.beginPath(); g.arc(KCX + side * khw(0.075) * 0.78, ky(0.075), 3, 0, 7); g.fill(); }
+    // soft shadow of the whole silhouette (drawn off-canvas so only its blurred shadow lands)
+    const sc = document.createElement('canvas'); sc.width = KW; sc.height = KH; const sg = sc.getContext('2d');
+    sg.fillStyle = '#000'; sg.fillRect(0, 0, KW, KH);
+    sg.shadowColor = '#fff'; sg.shadowBlur = 12; sg.shadowOffsetX = 1000; sg.translate(-1000, 0); sg.fillStyle = '#fff';
+    bodyPath(sg); sg.fill(); finsAndTail(sg, () => { sg.globalAlpha = 0.5; sg.fill(); sg.globalAlpha = 1; });
+    const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
+    return { map, alpha: new THREE.CanvasTexture(sc) };
+  }
+  const koiGeo = new THREE.PlaneGeometry(KWD, KL, 4, 32); koiGeo.rotateX(-Math.PI / 2); koiGeo.translate(0, 0, -0.15 * KL);
   for (let i = 0; i < (lowEnd ? 6 : 8); i++) {
-    const [c0, c1] = PAL[i % PAL.length], size = rand(0.75, 1.15);
-    const tint = c => new THREE.Color(c).lerp(new THREE.Color('#2b4f38'), 0.14);
-    const fm = c => new THREE.MeshStandardMaterial({ color: tint(c), roughness: 0.45, transparent: true, opacity: 0.88, depthWrite: false });
-    const g = new THREE.Group(), m0 = fm(c0), m1 = fm(c1);
-    const body = new THREE.Mesh(bodyG, m0); body.scale.set(0.15, 0.07, 0.42); g.add(body);
-    for (let k = 0; k < 4; k++) { const sp = new THREE.Mesh(spotG, m1); sp.scale.set(rand(0.05, 0.1), 0.03, rand(0.06, 0.13)); sp.position.set(rand(-0.06, 0.06), 0.055, rand(-0.22, 0.28)); g.add(sp); }
-    const tail = new THREE.Group(); tail.position.z = -0.38; g.add(tail);
-    const tf = new THREE.Mesh(finG, new THREE.MeshStandardMaterial({ color: tint(c0), roughness: 0.5, transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false })); tail.add(tf);
-    for (const s of [-1, 1]) { const pf = new THREE.Mesh(finG, tf.material); pf.scale.setScalar(0.45); pf.position.set(s * 0.12, 0, 0.12); pf.rotation.y = s * 2.2; g.add(pf); }
-    g.scale.setScalar(size * 2.0); g.traverse(o => { o.renderOrder = 6; }); scene.add(g);
-    const shadow = new THREE.Mesh(shGeo, new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false, opacity: 0.7 }));
-    shadow.renderOrder = 5; shadow.scale.setScalar(size * 2.0); scene.add(shadow);
-    fish.push({ g, tail, shadow, dartT: rand(3, 9), a: Math.random() * Math.PI * 2, r: rand(10.6, 12.6), dir: Math.random() < 0.5 ? 1 : -1, speed: rand(0.25, 0.45), phase: Math.random() * 9, boost: 0, push: 0 });
+    const v = VARIETIES[i % VARIETIES.length], size = rand(0.8, 1.15), tex = paintKoi(v);
+    const geo = koiGeo.clone(), base = Float32Array.from(geo.attributes.position.array);
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex.map, color: '#e6eee2', roughness: 0.4, transparent: true, opacity: 0.94, depthWrite: false }));
+    g.add(body); g.scale.setScalar(size * 2.2); g.traverse(o => { o.renderOrder = 6; }); scene.add(g);
+    const shadow = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: '#000', alphaMap: tex.alpha, transparent: true, depthWrite: false, opacity: 0.38 }));
+    shadow.renderOrder = 5; shadow.scale.setScalar(size * 2.2); scene.add(shadow);
+    fish.push({ g, geo, base, shadow, dartT: rand(3, 9), a: Math.random() * Math.PI * 2, r: rand(10.6, 12.6), dir: Math.random() < 0.5 ? 1 : -1, speed: rand(0.25, 0.45), phase: Math.random() * 9, boost: 0, push: 0 });
+  }
+  function swim(f, time) {
+    const p = f.geo.attributes.position, b = f.base, w = time * 6.5 * (1 + f.boost * 0.6) + f.phase, flap = Math.sin(time * 3.1 + f.phase);
+    for (let i = 0; i < p.count; i++) {
+      const x0 = b[i * 3], s = (0.35 * KL - b[i * 3 + 2]) / KL;
+      let x = x0 + (0.01 + 0.12 * s * s) * Math.sin(w - s * 5.2);
+      if (Math.abs(x0) > KWD * 0.4) {     // outer edge: only fins live here, so stretching it flaps them without warping the body
+        x += x0 * (0.2 * Math.exp(-(((s - 0.28) / 0.08) ** 2)) * flap + (s > 0.8 ? (s - 0.8) * 0.7 * Math.sin(w * 1.6) : 0));
+      }
+      p.setX(i, x);
+    }
+    p.needsUpdate = true;
   }
   // ripple rings
   const ringG = new THREE.RingGeometry(0.86, 1, 48); ringG.rotateX(-Math.PI / 2);
@@ -747,8 +835,8 @@ const Water = (() => {
       const x = ISL.x + Math.cos(f.a) * f.r, z = ISL.z + Math.sin(f.a) * f.r;
       f.g.position.set(x, SEA_Y + Math.sin(time * 1.3 + f.phase) * 0.03, z);
       const tx = -Math.sin(f.a) * f.dir, tz = Math.cos(f.a) * f.dir;
-      f.g.rotation.y = Math.atan2(tx, tz) + Math.sin(time * 6 * (1 + f.boost * 0.5) + f.phase) * 0.12;
-      f.tail.rotation.y = Math.sin(time * 9 * (1 + f.boost * 0.6) + f.phase) * 0.55;
+      f.g.rotation.y = Math.atan2(tx, tz) + Math.sin(time * 6.5 * (1 + f.boost * 0.6) + f.phase - 1.2) * 0.05;
+      swim(f, time);
       f.shadow.position.set(x + 0.28, -0.16, z + 0.34); f.shadow.rotation.y = f.g.rotation.y;
     }
     for (const r of rings) {
