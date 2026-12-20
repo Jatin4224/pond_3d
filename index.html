@@ -21,10 +21,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <body>
 <canvas id="c" aria-label="3D beach scene with a crab and a chips packet"></canvas>
 <style>
-/* soft off-white fade round the edges of the full-screen scene (dark at night) */
-#edge{position:fixed;inset:0;z-index:3;pointer-events:none;
-  background:linear-gradient(90deg,#f3efe6,rgba(243,239,230,0) 11%,rgba(243,239,230,0) 89%,#f3efe6),linear-gradient(#f3efe6,rgba(243,239,230,0) 13%,rgba(243,239,230,0) 87%,#f3efe6)}
-html.night #edge{background:linear-gradient(90deg,#121519,rgba(18,21,25,0) 11%,rgba(18,21,25,0) 89%,#121519),linear-gradient(#121519,rgba(18,21,25,0) 13%,rgba(18,21,25,0) 87%,#121519)}
+/* a clean frame round the full-screen scene: crisp off-white margin (dark at night), rounded corners, hairline edge.
+   The huge outer box-shadow paints the margin; the canvas itself still fills the screen. */
+:root{--frame:clamp(10px,2.4vw,28px)}
+#edge{position:fixed;inset:var(--frame);z-index:3;pointer-events:none;border-radius:clamp(16px,2.6vw,28px);
+  box-shadow:0 0 0 100vmax #f3efe6,inset 0 0 0 1px rgba(60,45,20,.16),inset 0 0 18px rgba(30,40,30,.12)}
+html.night #edge{box-shadow:0 0 0 100vmax #121519,inset 0 0 0 1px rgba(200,215,255,.14),inset 0 0 18px rgba(0,0,0,.35)}
+html #theme,html #mute{top:calc(var(--frame) + 10px)}
+html #mute{right:calc(var(--frame) + 10px)}html #theme{right:calc(var(--frame) + 66px)}
 </style>
 <div id="edge" aria-hidden="true"></div>
 
