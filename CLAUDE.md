@@ -23,7 +23,7 @@ A top-down view of a round-ish sand island (circle blended with a rounded square
 - **Sea**: CPU-animated waves + caustic shader (`CAUSTICS` GLSL string); the shore wash is a separate shader plane (`swash`) with per-stretch wave rhythm, lacy foam and damp sand.
 - **Night mode** (`Night` module, moon button): soft moonlight from a top-left spotlight, stars, lavender sand, bioluminescent small blue dots in sea/sand, glowing shoreline, glowing trails/footprints. Choice saved in localStorage.
 - **Props**: greeting note under a rock bottom-left (`rock.glb`), a rock bottom-right (`rock2.glb`) that slides aside when tapped to reveal an "About us" paper → tapping it opens a stone-tablet bottom sheet (`Sheet` module) with About me / Hobbies / Projects / Etc tabs. A third rock top-right (`rock3.glb`). Rocks are CC BY 4.0 by Loïc Norgeot.
-- Dark stones half-sunk along the shore, grass tufts on the island edge, starfish, pebbles, shells.
+- Grass tufts on the island edge, starfish, pebbles, shells. (The dark shore stones were removed by request.)
 - Sound effects are all WebAudio (pop, crunch, snip, chirp, sand swish, sad trombone, refill jingle, surf ambience) with a mute button.
 
 ## Things to know before editing

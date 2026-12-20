@@ -348,16 +348,8 @@ const Beach = (() => {
     deco.add(m);
   }
 
-  // smooth dark stones half-sunk along the shore
-  const stoneG = new THREE.SphereGeometry(1, 20, 14);
-  const stoneM = new THREE.MeshStandardMaterial({ color: '#2f3631', roughness: 0.55 });
-  for (let i = 0; i < 9; i++) {
-    const a = i / 9 * Math.PI * 2 + srnd() * 0.5, c = coastR(ISL.x + Math.cos(a), ISL.z + Math.sin(a)), r = c + 0.2 + srnd() * 0.9;
-    const st = new THREE.Mesh(stoneG, stoneM);
-    st.scale.set(0.25 + srnd() * 0.3, 0.14 + srnd() * 0.08, 0.2 + srnd() * 0.25);
-    st.position.set(ISL.x + Math.cos(a) * r, -0.1 + islandH(ISL.x + Math.cos(a) * r, ISL.z + Math.sin(a) * r) * 0.15, ISL.z + Math.sin(a) * r);
-    st.rotation.y = srnd() * 3; st.castShadow = st.receiveShadow = true; group.add(st);
-  }
+  // (the dark shore stones were removed; still draw their 6 seeded random numbers each so the grass and decor keep their places)
+  for (let i = 0; i < 9 * 6; i++) srnd();
   // grass tufts framing the island's edge
   const blade = new THREE.PlaneGeometry(0.05, 0.6, 1, 4); blade.translate(0, 0.3, 0);
   { const b = blade.attributes.position; for (let i = 0; i < b.count; i++) { const y = b.getY(i); b.setX(i, b.getX(i) * (1 - y / 0.62)); b.setZ(i, y * y * 0.6); } }
