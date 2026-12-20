@@ -21,10 +21,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <body>
 <canvas id="c" aria-label="3D beach scene with a crab and a chips packet"></canvas>
 <style>
-/* a clean frame round the full-screen scene: crisp off-white margin (dark at night), rounded corners, hairline edge.
+/* a clean frame round the full-screen scene: crisp off-white margin (dark at night), square corners, hairline edge.
    The huge outer box-shadow paints the margin; the canvas itself still fills the screen. */
 :root{--frame:clamp(5px,1.1vw,12px)}
-#edge{position:fixed;inset:var(--frame);z-index:3;pointer-events:none;border-radius:clamp(12px,1.8vw,20px);
+#edge{position:fixed;inset:var(--frame);z-index:3;pointer-events:none;border-radius:0;
   box-shadow:0 0 0 100vmax #f3efe6,inset 0 0 0 1px rgba(60,45,20,.12)}
 html.night #edge{box-shadow:0 0 0 100vmax #121519,inset 0 0 0 1px rgba(200,215,255,.1)}
 html #theme,html #mute{top:calc(var(--frame) + 10px)}
